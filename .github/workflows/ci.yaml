@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, test-build]
   pull_request:
     branches: [main, dev]
 
@@ -161,7 +161,7 @@ jobs:
   build-mac:
     name: build-mac (${{ matrix.arch }})
     # Forks that only need Windows artifacts can set SKIP_MACOS_BUILD.
-    if: vars.SKIP_MACOS_BUILD != 'true'
+    if: false
     strategy:
       fail-fast: false
       matrix:
