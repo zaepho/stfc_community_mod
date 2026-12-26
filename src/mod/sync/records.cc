@@ -82,23 +82,27 @@ namespace
     auto        critical = json::array();
     for (const auto& [id, score] : std::map(scores.begin(), scores.end()))
       critical.push_back({{"tid", id}, {"score", score}});
-    return {{"aid", instance.id()},
-            {"template_id", instance.awayassignmenttemplateid()},
-            {"state", instance.state()},
-            {"officer_ids", officers},
-            {"job_uuid", instance.jobuuid()},
-            {"duration", instance.parameters().duration()},
-            {"rarity", instance.rarity()},
-            {"officer_traits", traits},
-            {"critical_trait_scores", critical},
-            {"success_chance", instance.parameters().successchance()},
-            {"critical_success_chance", instance.parameters().criticalsuccesschance()},
-            {"max_critical_success_chance", instance.maxcriticalsuccesschance()},
-            {"key_stat", instance.keystat()},
-            {"max_assignable_officers", instance.maxassignableofficerscount()},
-            {"attack_weight", instance.attackweight()},
-            {"defense_weight", instance.defenseweight()},
-            {"health_weight", instance.healthweight()}};
+    json result{{"aid", instance.id()},
+                {"template_id", instance.awayassignmenttemplateid()},
+                {"state", instance.state()},
+                {"officer_ids", officers},
+                {"job_uuid", instance.jobuuid()},
+                {"duration", instance.parameters().duration()},
+                {"rarity", instance.rarity()},
+                {"officer_traits", traits},
+                {"critical_trait_scores", critical},
+                {"success_chance", instance.parameters().successchance()},
+                {"critical_success_chance", instance.parameters().criticalsuccesschance()},
+                {"max_critical_success_chance", instance.maxcriticalsuccesschance()},
+                {"key_stat", instance.keystat()},
+                {"max_assignable_officers", instance.maxassignableofficerscount()},
+                {"attack_weight", instance.attackweight()},
+                {"defense_weight", instance.defenseweight()},
+                {"health_weight", instance.healthweight()}};
+    // The number in the mission's localized name key.
+    if (const auto loca_id = instance.idrefs().locaid())
+      result["loca_id"] = loca_id;
+    return result;
   }
   void ProcessAwayAssignments(const Input& input)
   {

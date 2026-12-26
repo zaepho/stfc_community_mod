@@ -213,6 +213,12 @@ void AwayAndEmerald()
   Check(records.size() == 1 && records[0]["aid"] == 4 && records[0]["officer_ids"] == json::parse("[10,30]")
             && records[0]["critical_trait_scores"] == json::parse(R"([{"tid":7,"score":6},{"tid":9,"score":5}])"),
         "away assignment lists go out in key order without empty slots");
+  Check(!records[0].contains("loca_id"), "an away assignment without a name number omits it");
+  away.mutable_idrefs()->set_locaid(77);
+  Process(EntityGroup::Kind::AwayAssignmentsInstance, away);
+  const auto named = Send(target);
+  Check(named.size() == 1 && named[0]["aid"] == 4 && named[0]["loca_id"] == 77,
+        "an away assignment carries its name number");
   game::AllianceGamePropertiesResponse properties;
   auto*                                other = properties.add_properties();
   other->set_propertyname("other");
