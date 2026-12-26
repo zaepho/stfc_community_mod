@@ -224,6 +224,8 @@ enum class Stream {
   // Static acceptance requirements of the mission specs the client receives, one record per spec.
   kMissionRequirements,
   kOfficers,
+  // The Peace Shield of the player's own station, one record.
+  kPeaceShield,
   kProfile,
   kResearch,
   kResources,
@@ -436,7 +438,7 @@ SharedState& State();
 struct Input {
   uint64_t    generation;
   std::string bytes;
-  // Captured on the game thread for owner-qualified Haven map responses and the own profile.
+  // Captured on the game thread for owner-qualified Haven map and station responses and the own profile.
   std::string user_id;
   // The local player's level, captured with user_id for the own profile, which reports it instead of the record's own
   // level field.

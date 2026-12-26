@@ -165,6 +165,28 @@ namespace
         records[module.id()] = {{"bid", module.id()}, {"level", module.level()}};
     });
   }
+  // Without a shield the record is still sent, with null times, so that a target can clear the one it shows.
+  void PublishPeaceShield(const pb::StarbaseShield& shield, uint64_t generation)
+  {
+    RecordSet records;
+    records["peace_shield"] = {{"expiry_time", Seconds(shield.has_expirytime(), shield.expirytime().seconds())},
+                               {"triggered_on", Seconds(shield.has_triggeredon(), shield.triggeredon().seconds())},
+                               {"resource_id", shield.peaceshieldresourceid()}};
+    Publish(Stream::kPeaceShield, std::move(records), generation);
+  }
+  void ProcessMyShieldState(const Input& input)
+  {
+    if (const auto response = Parse<pb::StarbaseShieldResponse>(input, "own shield"))
+      PublishPeaceShield(response->shield(), input.generation);
+  }
+  // The station may be another player's, so it counts only when it names the local player as its owner.
+  void ProcessStarbase(const Input& input)
+  {
+    const auto response = Parse<pb::StarbaseResponse>(input, "station");
+    if (!response || input.user_id.empty() || response->starbase().userid() != input.user_id)
+      return;
+    PublishPeaceShield(response->starbase().peaceshield(), input.generation);
+  }
   // An empty list is not a complete Haven; upstream never sends one, and the first-sync flag waits for a real list.
   void PublishHaven(Stream stream, RecordSet records, uint64_t generation)
   {
@@ -744,6 +766,8 @@ namespace
       {EntityGroup::Kind::TerritoryAllTakeovers, ProcessAllTerritoryTakeovers},
       {EntityGroup::Kind::TerritoryTakeover, ProcessTerritoryTakeover},
       {EntityGroup::Kind::AllianceGetGameProperties, ProcessAllianceGameProperties},
+      {EntityGroup::Kind::MyShieldState, ProcessMyShieldState},
+      {EntityGroup::Kind::Starbase, ProcessStarbase},
       {EntityGroup::Kind::StarbaseModules, ProcessStarbaseModules},
       {EntityGroup::Kind::MyDeployedFleets, ProcessDeployedFleets},
       {EntityGroup::Kind::PlanetaryBaseData, ProcessHavenBase},
