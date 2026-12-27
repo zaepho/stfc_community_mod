@@ -762,6 +762,7 @@ namespace
   void ProcessAllianceMembers(const Input& input);
   void ProcessAllianceRankChange(const Input& input);
   void ProcessAllianceRanks(const Input& input);
+  void ProcessDiplomacy(const Input& input);
   void ProcessMemberActivity(const Input& input);
   void ProcessMemberContributions(const Input& input);
 
@@ -779,6 +780,7 @@ namespace
       {EntityGroup::Kind::UserProfiles, CachePlayerNames, true},
       {EntityGroup::Kind::AllianceProfiles, CacheAllianceNames, true},
       {EntityGroup::Kind::AllianceDetails, ProcessAllianceLeague},
+      {EntityGroup::Kind::AllianceDiplomacy, ProcessDiplomacy},
       {EntityGroup::Kind::AllianceMembers, ProcessAllianceMembers},
       {EntityGroup::Kind::AllianceRankChange, ProcessAllianceRankChange},
       {EntityGroup::Kind::AllianceRankSpecs, ProcessAllianceRanks},
@@ -1021,6 +1023,35 @@ namespace
       return;
     member->second = parsed->newrankid();
     PublishRoster(input.generation);
+  }
+
+  // How the own alliance rates other alliances in this session: alliance id -> AllianceDiplomacyStatus.
+  struct DiplomacyList {
+    uint64_t                   generation = 0;
+    std::map<int64_t, int32_t> statuses;
+  } diplomacy;
+
+  // One record, so that a target can tell which alliance is no longer rated. Waits until the own alliance is known.
+  void PublishDiplomacy(uint64_t generation)
+  {
+    if (diplomacy.generation != generation || own_alliance.generation != generation || own_alliance.id <= 0)
+      return;
+    auto statuses = json::object();
+    for (const auto& [alliance, status] : diplomacy.statuses)
+      statuses[std::to_string(alliance)] = status;
+    RecordSet records;
+    records["alliance_diplomacy"] = {{"alliance_id", own_alliance.id}, {"statuses", std::move(statuses)}};
+    Publish(Stream::kAllianceDiplomacy, std::move(records), generation);
+  }
+
+  void ProcessDiplomacy(const Input& input)
+  {
+    const auto parsed = Parse<pb::AllianceDiplomacyRelationshipsResponse>(input, "alliance diplomacy");
+    if (!parsed)
+      return;
+    diplomacy = {.generation = input.generation};
+    diplomacy.statuses.insert(parsed->relationships().begin(), parsed->relationships().end());
+    PublishDiplomacy(input.generation);
   }
 
   // The ranks every alliance has: their order, permission bits and the localization id of their name.
@@ -2243,6 +2274,7 @@ void ProcessOwnProfile(const Input& input)
   // A member list from before the player changed alliance is not the new alliance's.
   if (own != profiles.end() && own_alliance.generation == input.generation && own_alliance.id != 0 && own_alliance.id != own->allianceid()) {
     roster       = {};
+    diplomacy    = {};
     member_facts = {};
   }
   auto& facts = FactsOf(input.generation);
@@ -2268,6 +2300,19 @@ void ProcessOwnProfile(const Input& input)
   PublishTerritories(input.generation);
   PublishRoster(input.generation);
   PublishMemberActivity(input.generation);
+  PublishDiplomacy(input.generation);
+}
+
+std::vector<std::string> WatchedPlayers(std::string_view answer)
+{
+  std::vector<std::string> players;
+  const auto               parsed = json::parse(answer, nullptr, false);
+  const auto               list   = parsed.is_object() ? parsed.value("watch_players", json()) : json();
+  for (const auto& id : list.is_array() ? list : json::array())
+    if (players.size() < kWatchedPlayers && id.is_string())
+      if (const auto& text = id.get_ref<const std::string&>(); !text.empty() && text.size() <= 64)
+        players.push_back(text);
+  return players;
 }
 
 // Every category is parsed and stored, and each target filters what it receives at delivery: a target or category

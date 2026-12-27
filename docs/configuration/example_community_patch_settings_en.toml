@@ -1238,6 +1238,8 @@ verify_ssl = true
 # alliance_members = true  # player ids, names and ranks of everyone in your own alliance
 # And what the game says about those members' activity:
 # alliance_activity = true  # last activity, contributions, alliance game tasks, level and Power of each
+# And how your alliance rates other alliances:
+# alliance_diplomacy = true  # also looks up the current alliance of players this target asks about
 [sync.targets.stfcdata]
 token = ""
 url = "https://sync.stfcdata.de"

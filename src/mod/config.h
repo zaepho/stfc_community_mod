@@ -33,6 +33,7 @@ struct SyncConfig {
   bool        verify_ssl           = true;
   bool        alliance             = false;
   bool        alliance_activity    = false;
+  bool        alliance_diplomacy   = false;
   bool        alliance_members     = false;
   bool        away_assignments     = false;
   bool        battlelogs           = false;
@@ -69,6 +70,7 @@ struct SyncConfig {
 constexpr auto SyncOptions = std::to_array<SyncConfig::Option>({
     {"alliance", &SyncConfig::alliance},
     {"alliance_activity", &SyncConfig::alliance_activity, {}, true},
+    {"alliance_diplomacy", &SyncConfig::alliance_diplomacy, {}, true},
     {"alliance_members", &SyncConfig::alliance_members, {}, true},
     {"away_assignments", &SyncConfig::away_assignments},
     {"battlelogs", &SyncConfig::battlelogs},
