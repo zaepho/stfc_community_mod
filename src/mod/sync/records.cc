@@ -177,11 +177,6 @@ namespace
   }
   void ProcessMyShieldState(const Input& input)
   {
-    // Test build only: the raw bytes hold two times and three numbers, no player data.
-    std::string hex;
-    for (const unsigned char byte : input.bytes.substr(0, 128))
-      hex += fmt::format("{:02x}", byte);
-    spdlog::info("[ShieldTest] own shield: {} bytes {}", input.bytes.size(), hex);
     if (const auto response = Parse<pb::StarbaseShieldResponse>(input, "own shield"))
       PublishPeaceShield(response->shield(), input.generation);
   }
@@ -189,12 +184,6 @@ namespace
   void ProcessStarbase(const Input& input)
   {
     const auto response = Parse<pb::StarbaseResponse>(input, "station");
-    // Test build only.
-    if (response)
-      spdlog::info("[ShieldTest] station: owner known {}, local known {}, own {}, shield {}, expiry {}",
-                   !response->starbase().userid().empty(), !input.user_id.empty(),
-                   response->starbase().userid() == input.user_id, response->starbase().has_peaceshield(),
-                   response->starbase().peaceshield().expirytime().seconds());
     if (!response || input.user_id.empty() || response->starbase().userid() != input.user_id)
       return;
     PublishPeaceShield(response->starbase().peaceshield(), input.generation);
