@@ -50,7 +50,6 @@ Digit.PrimeServer.Models.ResourcesResponse
 Digit.PrimeServer.Models.ServiceResponse
 Digit.PrimeServer.Models.StaticSyncAllianceRankSpecsResponse
 Digit.PrimeServer.Models.StarbaseModulesResponse
-Digit.PrimeServer.Models.StarbaseResponse
 Digit.PrimeServer.Models.StarbaseShieldResponse
 Digit.PrimeServer.Models.TerritoriesStaticDataResponse
 Digit.PrimeServer.Models.TerritoryTakeoverResponse

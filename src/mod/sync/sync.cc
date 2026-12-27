@@ -72,10 +72,10 @@ namespace
       return;
     const auto bytes = group->Span();
     Input      input{.generation = SessionGeneration(), .bytes = {bytes.begin(), bytes.end()}};
-    // A map response can be another player's Haven, a station response another player's station, and a profiles response
-    // lists other players; the processors keep only the local player's. A member list can be another alliance's; the
+    // A map response can be another player's Haven, and a profiles response lists other players; the processors keep
+    // only the local player's. A member list can be another alliance's; the
     // player is in their own.
-    if (type == EntityGroup::Kind::PlanetaryMapResponse || type == EntityGroup::Kind::Starbase
+    if (type == EntityGroup::Kind::PlanetaryMapResponse
         || type == EntityGroup::Kind::AllianceMembers || type == EntityGroup::Kind::AllianceMemberActivity
         || type == EntityGroup::Kind::AllianceContributions || own_profile) {
       auto* manager = UserProfileManager::Instance();

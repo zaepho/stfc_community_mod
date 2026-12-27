@@ -254,19 +254,6 @@ void PeaceShield()
   Check(Send(target)
             == json::parse(R"([{"type":"peace_shield","expiry_time":null,"triggered_on":null,"resource_id":0}])"),
         "no shield is reported with null times");
-
-  const auto station = [](const std::string& owner, const std::string& local) {
-    game::StarbaseResponse response;
-    response.mutable_starbase()->set_userid(owner);
-    response.mutable_starbase()->mutable_peaceshield()->mutable_expirytime()->set_seconds(900);
-    ProcessorFor(EntityGroup::Kind::Starbase)({store.Generation(), response.SerializeAsString(), local});
-  };
-  station("them", "me");
-  station("", "me");
-  station("", "");
-  Check(!target.Next(store, now), "another player's station, or one without a known owner, sends nothing");
-  station("me", "me");
-  Check(Send(target)[0]["expiry_time"] == 900, "the own station's shield is sent");
 }
 void Chat()
 {
