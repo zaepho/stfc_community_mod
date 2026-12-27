@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev, test-build]
+    branches: [main, dev, test-build, test-build-ranks]
   pull_request:
     branches: [main, dev]
 
