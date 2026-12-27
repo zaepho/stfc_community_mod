@@ -73,8 +73,10 @@ namespace
     const auto bytes = group->Span();
     Input      input{.generation = SessionGeneration(), .bytes = {bytes.begin(), bytes.end()}};
     // A map response can be another player's Haven, a station response another player's station, and a profiles response
-    // lists other players; the processors keep only the local player's.
-    if (type == EntityGroup::Kind::PlanetaryMapResponse || type == EntityGroup::Kind::Starbase || own_profile) {
+    // lists other players; the processors keep only the local player's. A member list can be another alliance's; the
+    // player is in their own.
+    if (type == EntityGroup::Kind::PlanetaryMapResponse || type == EntityGroup::Kind::Starbase
+        || type == EntityGroup::Kind::AllianceMembers || own_profile) {
       auto* manager = UserProfileManager::Instance();
       if (auto* profile = manager ? manager->GetLocalUserProfile() : nullptr) {
         input.user_id = il2cpp::ToUtf8(profile->UserId());
