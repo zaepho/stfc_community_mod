@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev, test-build, test-build-activity, test-build-diplomacy, test-build-avatars]
+    branches: [main, dev, release]
   pull_request:
     branches: [main, dev]
 
@@ -55,7 +55,7 @@ jobs:
       - name: Verify proxy binary contract
         run: >-
           python scripts/verify-windows-binary.py --identity
-          "stfc-identity-v1;distribution=netniv.stfc-community-mod;source=git:${{ github.sha }};base=${{ github.sha }};build=github:${{ github.run_id }}:${{ github.run_attempt }}:windows;mode=release;channel=ci"
+          "stfc-identity-v1;distribution=zaepho.stfc-community-mod;source=git:${{ github.sha }};base=${{ github.sha }};build=github:${{ github.run_id }}:${{ github.run_attempt }}:windows;mode=release;channel=ci"
       # Azure Artifact Signing signs every Build from a push to main or dev, which includes each merged PR, in the
       # upstream repository once the owner configures the AZURE_CODESIGN_* variables. Pull request builds stay
       # unsigned. Releases reuse the DLL from that push Build, and attest-win attests the signed file.
@@ -160,7 +160,7 @@ jobs:
 
   build-mac:
     name: build-mac (${{ matrix.arch }})
-    # Forks that only need Windows artifacts can set SKIP_MACOS_BUILD.
+    # The unofficial releases are for Windows only; the added sync options were never tried on macOS.
     if: false
     strategy:
       fail-fast: false

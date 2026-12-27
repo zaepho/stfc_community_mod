@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MARKER = "stfc-identity-v1;distribution=netniv.stfc-community-mod;"
+DEFAULT_MARKER = "stfc-identity-v1;distribution=zaepho.stfc-community-mod;"
 CRT_PREFIXES = ("msvcp", "vcruntime", "ucrtbase", "api-ms-win-crt-")
 
 

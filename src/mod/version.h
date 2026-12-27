@@ -15,12 +15,9 @@
 #define VERSION_STRINGIFY_(s)       #s
 #define VERSION_STRINGIFY(s)        VERSION_STRINGIFY_(s)
 
-// A nonzero patch is a beta build.
-#if VERSION_PATCH
-	#define VERSION_PATCH_STR " (Beta)"
-#else
-	#define VERSION_PATCH_STR ""
-#endif
+// The number of this unofficial build. The release tag is vMAJOR.MINOR.REVISION-jhf.FORK.
+#define VERSION_FORK                1
+#define VERSION_PATCH_STR           " (unofficial jhf." VERSION_STRINGIFY(VERSION_FORK) ")"
 
 #define VER_FILE_DESCRIPTION_STR    "Star Trek Fleet Command: Community Mod" VERSION_PATCH_STR
 

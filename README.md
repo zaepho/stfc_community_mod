@@ -4,6 +4,10 @@
   <img src="https://repository-images.githubusercontent.com/693298224/6a87716f-3dbb-48a5-80e0-709e0a1ad133" alt="STFC Community Mod">
 </p>
 
+> **This branch is an unofficial build.** It is the original [STFC Community Mod](https://github.com/STFC-Mod/mod)
+> with extra sync options, released from [this fork](https://github.com/zaepho/stfc_community_mod/releases).
+> See [Unofficial build](docs/UNOFFICIAL_BUILD.md). The links below lead to the original mod.
+
 A community mod for the desktop version of **Star Trek Fleet Command** on Windows and macOS.
 It adds adjustable UI scaling, camera controls, keyboard shortcuts, cargo previews, and data sync.
 

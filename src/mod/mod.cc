@@ -87,10 +87,10 @@ void LogBanner()
   spdlog::info("  Cfg: {}", File::Config());
   spdlog::info("  Var: {}", File::Vars());
   spdlog::info("");
-  if constexpr (VERSION_PATCH) {
-    spdlog::warn("*** NOTE: Beta versions may have unexpected bugs and issues");
-    spdlog::info("");
-  }
+  spdlog::warn("*** NOTE: This is an unofficial build{}, not a release of the original mod.", VERSION_PATCH_STR);
+  spdlog::warn("*** Please do not report its problems to the original mod's developers.");
+  spdlog::warn("*** Source and releases: https://github.com/zaepho/stfc_community_mod/releases");
+  spdlog::info("");
   spdlog::info("Please see https://github.com/STFC-Mod/mod for latest configuration help,");
   spdlog::info("examples and future releases, or visit the STFC Community Mod discord server");
   spdlog::info("at https://discord.gg/PrpHgs7Vjs");
