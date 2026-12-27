@@ -1145,12 +1145,15 @@
     "commanders": "COMANDANTES",
     "coordinates": "COORDENADAS",
     "settings": "CONFIGURAÇÕES",
+    "home": "BASE",
     "system": "SISTEMA",
     "galaxy": "GALÁXIA",
     "exterior": "EXTERIOR",
     "interior": "INTERIOR",
     "haven": "HAVEN",
-    "off": "NÃO"
+    "off": "NÃO",
+    "on": "SIM",
+    "attack_queue": "FILA DE ATAQUE"
   },
   "tips": {
     "customize": "Você sabia? Dá para personalizar as predefinições de zoom, os atalhos e a escala da interface no arquivo de configurações do mod da comunidade, do seu jeito de jogar.",
