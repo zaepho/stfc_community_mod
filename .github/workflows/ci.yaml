@@ -238,6 +238,66 @@ jobs:
           subject-path: .artifacts/windows/version.dll
 
 
+  # Unofficial releases of this fork; see docs/RELEASING_FORK.md. A draft is visible to the repository's owner only,
+  # and publishing it creates the tag.
+  draft-release:
+    name: draft-release
+    needs: [build-win, test-linux]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The release holds the exact DLL that build-win built and tested.
+      - name: Download Windows DLL
+        uses: actions/download-artifact@v8.0.1
+        with:
+          name: stfc-community-mod
+          path: dll
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-windows-binary.py dll/version.dll
+          part() { sed -nE "s/^#define VERSION_$1[[:space:]]+([0-9]+)[[:space:]]*$/\1/p" src/mod/version.h; }
+          tag="v$(part MAJOR).$(part MINOR).$(part REVISION)-jhf.$(part FORK)"
+          version="$(part MAJOR).$(part MINOR).$(part REVISION).$(part PATCH)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-jhf\.[0-9]+$ ]]
+          sha256=$(sha256sum dll/version.dll | cut -d' ' -f1)
+          sed -e "s/@TAG@/$tag/g" -e "s/@VERSION@/$version/g" -e "s/@COMMIT@/$GITHUB_SHA/g" \
+            -e "s/@SHA256@/$sha256/g" docs/UNOFFICIAL_BUILD.md > notes.md
+          # The heading is the release's title already.
+          tail -n +3 notes.md > body.md
+          name="stfc-community-mod-unofficial-$tag"
+          mkdir "$name"
+          cp dll/version.dll LICENSE docs/THIRD_PARTY.md "$name/"
+          cp notes.md "$name/README.md"
+          cp docs/configuration/example_community_patch_settings_en.toml "$name/example_settings.toml"
+          zip -9 -q -r "$name.zip" "$name"
+          sha256sum "$name.zip" > "$name.zip.sha256"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+
+      - name: Create or replace the draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          releases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          ids() { jq -r --arg tag "$TAG" ".[] | select(.tag_name == \$tag and .draft == $1) | .id" <<< "$releases"; }
+          if [[ -n "$(ids false)" ]]; then
+            echo "::notice::$TAG is published already. Raise VERSION_FORK in src/mod/version.h for a new release."
+            exit 0
+          fi
+          for id in $(ids true); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          gh release create "$TAG" "$NAME.zip" "$NAME.zip.sha256" --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "Unofficial build $TAG" --notes-file body.md
+
   package-mac:
     name: package-mac
     needs: build-mac

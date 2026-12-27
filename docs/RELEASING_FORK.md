@@ -6,16 +6,10 @@ The `release` branch holds the original mod's `dev` plus this fork's additions. 
 1. Merge the changes into `release`.
 2. Raise `VERSION_FORK` in `src/mod/version.h` for each release. Restart it at 1 when the original's version changes.
 3. Update `docs/UNOFFICIAL_BUILD.md`. It becomes the release's text and the README in the ZIP.
-4. Push `release` and wait for its **Build** run to pass.
-5. Try that run's `version.dll` in the game.
-6. Tag the same commit `vMAJOR.MINOR.REVISION-jhf.FORK` and push the tag:
+4. Push `release`. When the **Build** run has passed, it packs its own DLL into a **draft** release named
+   `vMAJOR.MINOR.REVISION-jhf.FORK`. Only the repository's owner can see a draft.
+5. Try the draft's `version.dll` in the game.
+6. Read the draft on the releases page and publish it. That creates the tag on the commit the DLL was built from.
 
-   ```sh
-   git tag v2.0.1-jhf.1 && git push origin v2.0.1-jhf.1
-   ```
-
-The **Create Release** workflow packs the DLL of that Build run, without building again, into a **draft** release. Read
-the draft on the releases page and publish it there. Nobody else can see it before that.
-
-If the workflow fails because the Build run was not finished, run it again. It never touches a release that exists, so
-delete a draft first to make it anew.
+Another push before publishing replaces the draft, along with any changes made to its text. A published release is never
+touched; pushes make no new draft until `VERSION_FORK` is raised.
