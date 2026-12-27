@@ -43,6 +43,8 @@ namespace
       // Every read counts, changed or not, so at most once a minute.
       Spec{Stream::kAllianceActivity, &SyncConfig::alliance_activity, "alliance_activity", FullSync::kNever, nullptr,
            nullptr, 0, std::chrono::seconds(60)},
+      Spec{Stream::kAllianceDiplomacy, &SyncConfig::alliance_diplomacy, "alliance_diplomacy"},
+      Spec{Stream::kPlayerAlliances, &SyncConfig::alliance_diplomacy, "player_alliance"},
       Spec{Stream::kAway, &SyncConfig::away_assignments, "away_assignment", FullSync::kInitial,
            "collected_away_assignment", "aid"},
       Spec{Stream::kBattles, &SyncConfig::battlelogs, "battlelog", FullSync::kNever, nullptr, nullptr, kRecentBattles},
