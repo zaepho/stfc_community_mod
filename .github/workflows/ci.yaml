@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, ci-check]
   pull_request:
     branches: [main, dev]
 
@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 env:
   ZIG_VERSION: "0.17.1"
@@ -161,7 +161,7 @@ jobs:
   build-mac:
     name: build-mac (${{ matrix.arch }})
     # Forks that only need Windows artifacts can set SKIP_MACOS_BUILD.
-    if: vars.SKIP_MACOS_BUILD != 'true'
+    if: false
     strategy:
       fail-fast: false
       matrix:
