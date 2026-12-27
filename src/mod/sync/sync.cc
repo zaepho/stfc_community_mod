@@ -217,8 +217,9 @@ namespace
 
   // --- Hooks ---
 
-  // Every chat message passes here: received, sent, and loaded from a channel's history or the local cache.
-  void ChatService_InvokeMessagePostProcessor_Hook(auto original, ChatService* _this, ChatMessage* message)
+  // ChatService runs this on every chat message: received, sent, and loaded from a channel's history or the local
+  // cache. Its own caller, InvokeMessagePostProcessor, has a language handler SPUD refuses on Windows.
+  void ChatManager_PostProcessMessage_Hook(auto original, ChatManager* _this, ChatMessage* message)
   {
     auto owner = il2cpp::GcHandle::Strong(message);
     original(_this, message);
@@ -322,8 +323,8 @@ namespace
 
     // A set of its own: without it, sync only lacks chat.
     il2cpp::HookSet chat_hooks("SyncChat");
-    IL2CPP_STAGE(chat_hooks, ChatService::Class::Method<void(ChatMessage*)>("InvokeMessagePostProcessor"),
-                 ChatService_InvokeMessagePostProcessor_Hook);
+    IL2CPP_STAGE(chat_hooks, ChatManager::Class::Method<void(ChatMessage*)>("PostProcessMessage"),
+                 ChatManager_PostProcessMessage_Hook);
     chat_hooks.Commit();
 
     std::thread(RunJobs).detach();
