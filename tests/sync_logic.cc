@@ -1687,8 +1687,18 @@ void AllianceMembers()
   Check(all.at("profile")[0].at("gameworld_id") == 99, "the profile names the game server");
   Check(all.at("alliance_roster")
             == json::parse(R"([{"type":"alliance_roster","alliance_id":55,)"
-                           R"("members":[{"uid":"me","rank":3},{"uid":"other","rank":1}]}])"),
+                           R"("members":[{"uid":"me","rank":3,"name":null},{"uid":"other","rank":1,"name":null}]}])"),
         "the member list is player ids and ranks");
+  game::UserProfilesResponse names;
+  for (const auto* player : {"other", "stranger"}) {
+    auto* profile = names.add_userprofiles();
+    profile->set_userid(player);
+    profile->set_name(std::string("Captain ") + player);
+  }
+  ProcessOwnProfile({store.Generation(), names.SerializeAsString(), "me", 10});
+  const auto named = sent();
+  Check(named[0].at("members")[1].at("name") == "Captain other", "a name is added when the profile arrives");
+  Check(named.dump().find("stranger") == std::string::npos, "a player outside the alliance is not named");
   members({{"stranger", 5}});
   Check(sent().empty(), "another alliance's member list is not sent");
   change(66, "other", 4);

@@ -861,6 +861,13 @@ namespace
     std::map<std::string, int64_t> ranks;
   } roster;
 
+  // What the profiles of this session call the players. The member list has no names, and the game loads the profiles
+  // for its own member screen before or after it. Only the names of the own alliance's members are ever sent.
+  struct ProfileNames {
+    uint64_t                           generation = 0;
+    std::map<std::string, std::string> names;
+  } profile_names;
+
   // Sent as one record, so that a target can tell who left. Waits until the own alliance is known.
   void PublishRoster(uint64_t generation)
   {
@@ -868,8 +875,11 @@ namespace
         || own_alliance.id <= 0)
       return;
     auto members = json::array();
-    for (const auto& [player, rank] : roster.ranks)
-      members.push_back({{"uid", player}, {"rank", rank}});
+    for (const auto& [player, rank] : roster.ranks) {
+      const auto name = profile_names.names.find(player);
+      const bool known = profile_names.generation == generation && name != profile_names.names.end();
+      members.push_back({{"uid", player}, {"rank", rank}, {"name", known ? json(name->second) : json(nullptr)}});
+    }
     RecordSet records;
     records["alliance_roster"] = {{"alliance_id", own_alliance.id}, {"members", std::move(members)}};
     Publish(Stream::kAllianceRoster, std::move(records), generation);
@@ -2094,6 +2104,12 @@ void ProcessOwnProfile(const Input& input)
   if (!response)
     return;
   const auto& profiles = response->userprofiles();
+  if (profile_names.generation != input.generation)
+    profile_names = {.generation = input.generation};
+  for (const auto& profile : profiles)
+    if (!profile.name().empty())
+      profile_names.names[profile.userid()] = profile.name();
+  PublishRoster(input.generation);
   const auto  own      = std::ranges::find_if(
       profiles, [&input](const pb::UserProfile& profile) { return profile.userid() == input.user_id; });
   if (own == profiles.end())
