@@ -1236,6 +1236,8 @@ verify_ssl = true
 # chat_private = true   # private messages, including what other players wrote to you
 # So does the member list of your alliance:
 # alliance_members = true  # player ids, names and ranks of everyone in your own alliance
+# And what the game says about those members' activity:
+# alliance_activity = true  # last activity, contributions, alliance game tasks, level and Power of each
 [sync.targets.stfcdata]
 token = ""
 url = "https://sync.stfcdata.de"
