@@ -291,6 +291,29 @@ namespace
         },
         Update::kReplace);
   }
+  // Where each open mission stands: the objective the player is at, its state and counter, and the ones behind it. One
+  // record like the list of open missions, with a null mid when there are none.
+  void ProcessMissionProgress(const Input& input)
+  {
+    Read<pb::ActiveMissionsResponse>(input, Stream::kMissionProgress, [](const auto& response, auto& records) {
+      std::map<int64_t, json> by_id;
+      for (const auto& mission : response.activemissions()) {
+        const auto& objective = mission.activeobjective();
+        by_id[mission.id()]   = {{"mid", mission.id()},
+                                 {"state", mission.state()},
+                                 {"objective", objective.id()},
+                                 {"objective_state", objective.state()},
+                                 {"counter", objective.currentcountervalue()},
+                                 {"history", mission.objectivehistory()}};
+      }
+      auto missions = json::array();
+      for (auto& progress : by_id | std::views::values)
+        missions.push_back(std::move(progress));
+      if (missions.empty())
+        missions.push_back({{"mid", nullptr}});
+      records[nullptr] = std::move(missions);
+    });
+  }
   void ProcessActiveMissions(const Input& input)
   {
     // The whole list is one record, so each response replaces the last; an empty list still sends one entry with a
@@ -306,6 +329,7 @@ namespace
         missions.push_back({{"mid", nullptr}});
       records[nullptr] = std::move(missions);
     });
+    ProcessMissionProgress(input);
   }
   void ProcessCompletedMissions(const Input& input)
   {
@@ -2218,6 +2242,24 @@ void ReadChatLooks(const pb::UserProfilesResponse& response, uint64_t generation
     players.insert(profile.userid());
   }
   PublishChatLooks(players, generation);
+}
+
+void ProcessArchivedMissions(const Input& input)
+{
+  const auto ids = json::parse(input.bytes, nullptr, false);
+  if (!ids.is_array()) {
+    logging::Error("process", "archived missions", "the list does not parse");
+    return;
+  }
+  // One record, like the list of open missions: an empty archive sends one entry with a null mid.
+  auto missions = json::array();
+  for (const auto id : ids.get<std::set<int64_t>>())
+    missions.push_back({{"mid", id}});
+  if (missions.empty())
+    missions.push_back({{"mid", nullptr}});
+  RecordSet records;
+  records[nullptr] = std::move(missions);
+  Publish(Stream::kArchivedMissions, std::move(records), input.generation);
 }
 
 // The game goes through a message again whenever it loads a channel's history, so the record's key is the message.

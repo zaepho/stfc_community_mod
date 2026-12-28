@@ -237,6 +237,10 @@ enum class Stream {
   kCompletedMissions,
   // Static acceptance requirements of the mission specs the client receives, one record per spec.
   kMissionRequirements,
+  // The missions in the player's own archive, one record: the whole list.
+  kArchivedMissions,
+  // How far the player is in each open mission, one record: the whole list.
+  kMissionProgress,
   kOfficers,
   // The Peace Shield of the player's own station, one record.
   kPeaceShield,
@@ -535,6 +539,8 @@ constexpr int32_t TranslationKeyHash(std::string_view key)
   h ^= h >> 16;
   return static_cast<int32_t>(h);
 }
+// The player's archived missions as a JSON array of ids, read on the game thread.
+void ProcessArchivedMissions(const Input& input);
 // Chat messages as a JSON array, collected on the thread that received them. Each names its `kind`.
 void ProcessChatMessages(const Input& input);
 // Which of a message's channel flags decides its kind, and whether a target wants that kind. Empty when none does, or

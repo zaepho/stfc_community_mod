@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev, release, pr-build]
+    branches: [main, dev, release, pr-build, archived-missions]
   pull_request:
     branches: [main, dev]
 

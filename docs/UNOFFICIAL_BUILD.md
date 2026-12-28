@@ -15,6 +15,7 @@ more. Everything in this table is **off** until you turn it on.
 | --- | --- |
 | `fleets` | Now also the officers aboard each ship and its protected cargo limit |
 | `away_assignments` | Now also the number of each mission's name |
+| `mission_status` | Which missions you archived, and how far you are in each open mission |
 | `peace_shield` | When your own station's Peace Shield ends |
 | `chat_public`, `chat_alliance`, `chat_private` | Chat messages, including what other players wrote, and the avatar, frame and title that alliance and public chat senders wear |
 | `alliance_members` | Player id, name and rank of everyone in your own alliance |
