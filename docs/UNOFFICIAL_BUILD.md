@@ -30,9 +30,13 @@ Every upload names this build in the header `stfc-mod-build`, so a target can te
 
 ## Before you install
 
-- **The file is not signed.** Windows Defender may block it or report it as a trojan; it has flagged builds of this
-  fork before. If you would rather not allow an unsigned file, use the original mod. You can compare the checksum below
-  and read or build the source yourself.
+- **Most players don't need this build.** The [original mod](https://github.com/STFC-Mod/mod/releases) is signed and
+  has everything but the additions above. Take this one only if somebody who runs your sync target asked you to.
+- **The file is not signed.** Windows may warn about it, and Defender may block it or report it as a trojan; it has
+  flagged builds of this fork before. Don't switch off your virus protection or add an exclusion for it. If Windows
+  removes the file, use the original mod.
+- **Download it only from this fork's [releases page](https://github.com/zaepho/stfc_community_mod/releases)**, and check
+  the file as described below. Don't pass the file on; send the link instead.
 - **Chat and alliance options send other people's data.** Turn them on only for a target you trust, and tell your
   alliance.
 - The game's [terms of service](https://www.scopely.com/en/legal/tos) restrict mods and extracting data. You use this at
@@ -43,11 +47,23 @@ Every upload names this build in the header `stfc-mod-build`, so a target can te
 1. Close the game.
 2. Open the game folder that holds `prime.exe`, usually
    `C:\Games\Star Trek Fleet Command\Star Trek Fleet Command\default\game`.
-3. If there is a `version.dll` already, keep a copy of it somewhere else. Putting it back undoes this install.
-4. Copy `version.dll` from the ZIP into that folder.
-5. Start the game. `community_patch.log` in the same folder then names this build and says that it is unofficial.
+3. If there is a `version.dll` already, keep a copy of it somewhere else.
+4. Unpack the ZIP into a new folder, open PowerShell there and run `Get-FileHash version.dll`. The result must be the
+   SHA-256 at the end of this page. If it isn't, delete the file and don't install it.
+5. Copy `version.dll` from the ZIP into that folder.
+6. Start the game. `community_patch.log` in the same folder then names this build and says that it is unofficial.
 
 Your settings file, `community_patch_settings.toml`, stays as it is.
+
+## Go back to the original mod
+
+1. Close the game.
+2. Put your old `version.dll` back, or the one from the original mod's
+   [latest release](https://github.com/STFC-Mod/mod/releases/latest). To play without any mod, delete `version.dll`.
+3. Start the game. The original ignores the extra options in your settings file.
+
+If the game doesn't start, for example after a game update, do the same. Report problems with this build to
+whoever gave you the link to it, not to the original mod.
 
 ## Turn on the extra options
 
