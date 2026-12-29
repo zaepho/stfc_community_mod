@@ -32,6 +32,8 @@ namespace
       http->SetSslOptions(cpr::Ssl(cpr::ssl::VerifyHost{false}, cpr::ssl::VerifyPeer{false}, cpr::ssl::NoRevoke{true}));
     http->SetHeader({{"Content-Type", "application/json"},
                      {"X-Powered-By", "stfc community mod/" VER_FILE_VERSION_STR},
+                     // Which unofficial build this is. The original mod does not send this header.
+                     {"stfc-mod-build", VERSION_BUILD_STR},
                      {"stfc-sync-token", config.token}});
     return http;
   }

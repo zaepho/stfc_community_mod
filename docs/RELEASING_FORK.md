@@ -1,7 +1,8 @@
 # Release an unofficial build
 
 The `release` branch holds the original mod's `dev` plus this fork's additions. Releases come from it alone.
-[Release tags](RELEASING.md) describes the original project's own releases.
+Never send this branch or its version changes to the original project. Uploads carry the build number in the header
+`stfc-mod-build`, from `VERSION_FORK`. [Release tags](RELEASING.md) describes the original project's own releases.
 
 1. Merge the changes into `release`.
 2. Raise `VERSION_FORK` in `src/mod/version.h` for each release. Restart it at 1 when the original's version changes.
