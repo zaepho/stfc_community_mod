@@ -14,7 +14,7 @@ more. Everything in this table is **off** until you turn it on.
 | Option | What it sends |
 | --- | --- |
 | `fleets` | Now also the officers aboard each ship and its protected cargo limit |
-| `away_assignments` | Now also the number of each mission's name |
+| `away_assignments` | Now also the number of each mission's name, its rewards, its critical rewards and the reward multiplier |
 | `profile`, `alliance` | Now also your name, and your alliance's id, name and tag |
 | `mission_status` | Which missions you archived, and how far you are in each open mission |
 | `peace_shield` | When your own station's Peace Shield ends |
