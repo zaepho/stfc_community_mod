@@ -549,7 +549,7 @@ struct ChatFlags {
   bool is_private = false, broadcast = false, alliance = false, regional = false, newbie = false, global = false;
 };
 std::string_view ChatKind(const ChatFlags& flags, const SyncConfig& options);
-// The own alliance's league and level from an AllianceDetails response; needs the own profile to have been read.
+// The own alliance's name, tag, league and level from an AllianceDetails response; needs the own profile to have been read.
 void ProcessAllianceLeague(const Input& input);
 // The local player's own record from a UserProfiles response; needs user_id and level.
 void ProcessOwnProfile(const Input& input);
