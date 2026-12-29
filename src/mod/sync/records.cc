@@ -166,27 +166,16 @@ namespace
         records[module.id()] = {{"bid", module.id()}, {"level", module.level()}};
     });
   }
-  // Without a shield the record is still sent, with null times, so that a target can clear the one it shows.
-  void PublishPeaceShield(const pb::StarbaseShield& shield, uint64_t generation)
+  // Without a shield the record is still sent, with null times, so that a target can clear the one it shows. The game
+  // says nothing when a shield runs out, and sends the last one again at login even after it has.
+  void ProcessPeaceShield(const Input& input)
   {
-    RecordSet records;
-    records["peace_shield"] = {{"expiry_time", Seconds(shield.has_expirytime(), shield.expirytime().seconds())},
-                               {"triggered_on", Seconds(shield.has_triggeredon(), shield.triggeredon().seconds())},
-                               {"resource_id", shield.peaceshieldresourceid()}};
-    Publish(Stream::kPeaceShield, std::move(records), generation);
-  }
-  void ProcessMyShieldState(const Input& input)
-  {
-    if (const auto response = Parse<pb::StarbaseShieldResponse>(input, "own shield"))
-      PublishPeaceShield(response->shield(), input.generation);
-  }
-  // The station may be another player's, so it counts only when it names the local player as its owner.
-  void ProcessStarbase(const Input& input)
-  {
-    const auto response = Parse<pb::StarbaseResponse>(input, "station");
-    if (!response || input.user_id.empty() || response->starbase().userid() != input.user_id)
-      return;
-    PublishPeaceShield(response->starbase().peaceshield(), input.generation);
+    Read<pb::StarbaseShieldResponse>(input, Stream::kPeaceShield, [](const auto& response, auto& records) {
+      const auto& shield = response.shield();
+      records[nullptr]   = {{"expiry_time", Seconds(shield.has_expirytime(), shield.expirytime().seconds())},
+                            {"triggered_on", Seconds(shield.has_triggeredon(), shield.triggeredon().seconds())},
+                            {"resource_id", shield.peaceshieldresourceid()}};
+    });
   }
   // An empty list is not a complete Haven; upstream never sends one, and the first-sync flag waits for a real list.
   void PublishHaven(Stream stream, RecordSet records, uint64_t generation)
@@ -302,6 +291,29 @@ namespace
         },
         Update::kReplace);
   }
+  // Where each open mission stands: the objective the player is at, its state and counter, and the ones behind it. One
+  // record like the list of open missions, with a null mid when there are none.
+  void ProcessMissionProgress(const Input& input)
+  {
+    Read<pb::ActiveMissionsResponse>(input, Stream::kMissionProgress, [](const auto& response, auto& records) {
+      std::map<int64_t, json> by_id;
+      for (const auto& mission : response.activemissions()) {
+        const auto& objective = mission.activeobjective();
+        by_id[mission.id()]   = {{"mid", mission.id()},
+                                 {"state", mission.state()},
+                                 {"objective", objective.id()},
+                                 {"objective_state", objective.state()},
+                                 {"counter", objective.currentcountervalue()},
+                                 {"history", mission.objectivehistory()}};
+      }
+      auto missions = json::array();
+      for (auto& progress : by_id | std::views::values)
+        missions.push_back(std::move(progress));
+      if (missions.empty())
+        missions.push_back({{"mid", nullptr}});
+      records[nullptr] = std::move(missions);
+    });
+  }
   void ProcessActiveMissions(const Input& input)
   {
     // The whole list is one record, so each response replaces the last; an empty list still sends one entry with a
@@ -317,6 +329,7 @@ namespace
         missions.push_back({{"mid", nullptr}});
       records[nullptr] = std::move(missions);
     });
+    ProcessMissionProgress(input);
   }
   void ProcessCompletedMissions(const Input& input)
   {
@@ -781,8 +794,7 @@ namespace
       {EntityGroup::Kind::TerritoryAllTakeovers, ProcessAllTerritoryTakeovers},
       {EntityGroup::Kind::TerritoryTakeover, ProcessTerritoryTakeover},
       {EntityGroup::Kind::AllianceGetGameProperties, ProcessAllianceGameProperties},
-      {EntityGroup::Kind::MyShieldState, ProcessMyShieldState},
-      {EntityGroup::Kind::Starbase, ProcessStarbase},
+      {EntityGroup::Kind::MyShieldState, ProcessPeaceShield},
       {EntityGroup::Kind::StarbaseModules, ProcessStarbaseModules},
       {EntityGroup::Kind::MyDeployedFleets, ProcessDeployedFleets},
       {EntityGroup::Kind::PlanetaryBaseData, ProcessHavenBase},
@@ -2232,6 +2244,24 @@ void ReadChatLooks(const pb::UserProfilesResponse& response, uint64_t generation
   PublishChatLooks(players, generation);
 }
 
+void ProcessArchivedMissions(const Input& input)
+{
+  const auto ids = json::parse(input.bytes, nullptr, false);
+  if (!ids.is_array()) {
+    logging::Error("process", "archived missions", "the list does not parse");
+    return;
+  }
+  // One record, like the list of open missions: an empty archive sends one entry with a null mid.
+  auto missions = json::array();
+  for (const auto id : ids.get<std::set<int64_t>>())
+    missions.push_back({{"mid", id}});
+  if (missions.empty())
+    missions.push_back({{"mid", nullptr}});
+  RecordSet records;
+  records[nullptr] = std::move(missions);
+  Publish(Stream::kArchivedMissions, std::move(records), input.generation);
+}
+
 // The game goes through a message again whenever it loads a channel's history, so the record's key is the message.
 void ProcessChatMessages(const Input& input)
 {
@@ -2282,10 +2312,10 @@ void ProcessAllianceGame(const Input& input)
   PublishMemberActivity(input.generation);
 }
 
-// AllianceDetails is an AllianceProfile. Only the league and level are kept: no id, name, tag, slogan or members.
+// AllianceDetails is an AllianceProfile. Its id, name, tag, league and level are kept: no slogan or members.
 // The group may describe an alliance the player is looking at, so it counts only when it is the alliance the own
 // profile record lists; before that record has been read, nothing is sent. Nothing resets the record, so after
-// leaving an alliance the last league and level stay for the session.
+// leaving an alliance the last one stays for the session; the profile record's alliance_id tells that it is over.
 void ProcessAllianceLeague(const Input& input)
 {
   const auto parsed = Parse<pb::AllianceProfile>(input, "alliance details");
@@ -2294,7 +2324,11 @@ void ProcessAllianceLeague(const Input& input)
   if (own_alliance.generation != input.generation || own_alliance.id == 0 || parsed->id() != own_alliance.id)
     return;
   RecordSet records;
-  records["alliance_league"] = {{"league", parsed->league()}, {"level", parsed->level()}};
+  records["alliance_league"] = {{"alliance_id", parsed->id()},
+                                {"name", parsed->name()},
+                                {"tag", parsed->tag()},
+                                {"league", parsed->league()},
+                                {"level", parsed->level()}};
   Publish(Stream::kAlliance, std::move(records), input.generation);
 }
 
@@ -2335,6 +2369,8 @@ void ProcessOwnProfile(const Input& input)
   OwnAllianceListed(input.generation, own->allianceid());
   RecordSet records;
   records[input.user_id] = {{"uid", input.user_id},
+                            {"name", own->name()},
+                            {"alliance_id", own->allianceid()},
                             {"level", input.level},
                             {"xp", own->xp()},
                             {"military_might", own->militarymight()},

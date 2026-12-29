@@ -237,6 +237,10 @@ enum class Stream {
   kCompletedMissions,
   // Static acceptance requirements of the mission specs the client receives, one record per spec.
   kMissionRequirements,
+  // The missions in the player's own archive, one record: the whole list.
+  kArchivedMissions,
+  // How far the player is in each open mission, one record: the whole list.
+  kMissionProgress,
   kOfficers,
   // The Peace Shield of the player's own station, one record.
   kPeaceShield,
@@ -535,6 +539,8 @@ constexpr int32_t TranslationKeyHash(std::string_view key)
   h ^= h >> 16;
   return static_cast<int32_t>(h);
 }
+// The player's archived missions as a JSON array of ids, read on the game thread.
+void ProcessArchivedMissions(const Input& input);
 // Chat messages as a JSON array, collected on the thread that received them. Each names its `kind`.
 void ProcessChatMessages(const Input& input);
 // Which of a message's channel flags decides its kind, and whether a target wants that kind. Empty when none does, or
@@ -543,7 +549,7 @@ struct ChatFlags {
   bool is_private = false, broadcast = false, alliance = false, regional = false, newbie = false, global = false;
 };
 std::string_view ChatKind(const ChatFlags& flags, const SyncConfig& options);
-// The own alliance's league and level from an AllianceDetails response; needs the own profile to have been read.
+// The own alliance's name, tag, league and level from an AllianceDetails response; needs the own profile to have been read.
 void ProcessAllianceLeague(const Input& input);
 // The local player's own record from a UserProfiles response; needs user_id and level.
 void ProcessOwnProfile(const Input& input);

@@ -254,19 +254,43 @@ void PeaceShield()
   Check(Send(target)
             == json::parse(R"([{"type":"peace_shield","expiry_time":null,"triggered_on":null,"resource_id":0}])"),
         "no shield is reported with null times");
+}
+void MissionStatus()
+{
+  auto options           = SyncTargetConfig{};
+  options.url            = "http://example.invalid";
+  options.mission_status = true;
+  Delivery target;
+  target.Configure(options);
+  const auto archive = [](const char* ids) { ProcessArchivedMissions({store.Generation(), ids}); };
+  archive("[30,10]");
+  Check(Send(target) == json::parse(R"([{"type":"archived_mission","mid":10},{"type":"archived_mission","mid":30}])"),
+        "archived missions wire fixture");
+  archive("[10,30]");
+  archive("not JSON");
+  Check(!target.Next(store, now), "an unchanged or malformed archive sends nothing");
+  archive("[]");
+  Check(Send(target) == json::parse(R"([{"type":"archived_mission","mid":null}])"), "an empty archive is reported");
 
-  const auto station = [](const std::string& owner, const std::string& local) {
-    game::StarbaseResponse response;
-    response.mutable_starbase()->set_userid(owner);
-    response.mutable_starbase()->mutable_peaceshield()->mutable_expirytime()->set_seconds(900);
-    ProcessorFor(EntityGroup::Kind::Starbase)({store.Generation(), response.SerializeAsString(), local});
-  };
-  station("them", "me");
-  station("", "me");
-  station("", "");
-  Check(!target.Next(store, now), "another player's station, or one without a known owner, sends nothing");
-  station("me", "me");
-  Check(Send(target)[0]["expiry_time"] == 900, "the own station's shield is sent");
+  game::ActiveMissionsResponse response;
+  auto*                        mission = response.add_activemissions();
+  mission->set_id(7);
+  mission->set_state(game::MISSIONSTATE_INPROGRESS);
+  mission->add_objectivehistory(71);
+  mission->mutable_activeobjective()->set_id(72);
+  mission->mutable_activeobjective()->set_state(game::OBJECTIVESTATE_ACTIVE);
+  mission->mutable_activeobjective()->set_currentcountervalue(3);
+  Process(EntityGroup::Kind::ActiveMissions, response);
+  Check(Send(target)
+            == json::parse(R"([{"type":"mission_progress","mid":7,"state":1,"objective":72,"objective_state":1,
+                               "counter":3,"history":[71]}])"),
+        "mission progress wire fixture");
+  Check(!target.Next(store, now), "the list of open missions is another option's");
+  mission->mutable_activeobjective()->set_currentcountervalue(4);
+  Process(EntityGroup::Kind::ActiveMissions, response);
+  Check(!target.Next(store, now), "progress waits for its minute");
+  now += std::chrono::seconds(60);
+  Check(Send(target)[0]["counter"] == 4, "progress is sent after a minute");
 }
 void Chat()
 {
@@ -438,6 +462,7 @@ void EmptyAndRemoved()
   game::ActiveMissionsResponse active;
   Process(EntityGroup::Kind::ActiveMissions, active);
   Check(Send(target) == json::parse(R"([{"type":"active_mission","mid":null}])"), "empty active mission sentinel");
+  Check(Send(target) == json::parse(R"([{"type":"mission_progress","mid":null}])"), "empty mission progress sentinel");
   game::AwayAssignmentUserListResponse away;
   Process(EntityGroup::Kind::AwayAssignmentsList, away);
   auto upload = Take(target);
@@ -1692,17 +1717,22 @@ void AllianceLeague()
   game::UserProfilesResponse profiles;
   auto*                      own = profiles.add_userprofiles();
   own->set_userid("me");
+  own->set_name("captain");
   own->set_allianceid(55);
   ProcessOwnProfile({store.Generation(), profiles.SerializeAsString(), "me", 10});
-  Drain(target);
+  const auto profile = Drain(target);
+  Check(profile.contains("profile") && profile.at("profile")[0].at("name") == "captain"
+            && profile.at("profile")[0].at("alliance_id") == 55,
+        "the own profile carries the name and the alliance id");
 
   league(AllianceBytes(66, 3, 9));
   Check(!Drain(target).contains("alliance_league"), "another alliance sends nothing");
   league(AllianceBytes(55, 4, 45));
   const auto first = Drain(target);
   Check(first.contains("alliance_league") && first.at("alliance_league").size() == 1
-            && first.at("alliance_league")[0] == json::parse(R"({"type":"alliance_league","league":4,"level":45})"),
-        "only the league and level are sent");
+            && first.at("alliance_league")[0] == json::parse(
+                R"({"type":"alliance_league","alliance_id":55,"name":"name","tag":"tag","league":4,"level":45})"),
+        "only the id, name, tag, league and level are sent");
   league(AllianceBytes(55, 4, 45));
   Check(!Drain(target).contains("alliance_league"), "unchanged values are sent once");
   league(AllianceBytes(55, 5, 45));
@@ -3504,6 +3534,7 @@ int main()
   run("slot transports", SlotTransports);
   run("away and emerald", AwayAndEmerald);
   run("peace shield", PeaceShield);
+  run("mission status", MissionStatus);
   run("chat", Chat);
   run("mission requirements", MissionRequirements);
   run("snapshots", Snapshots);
