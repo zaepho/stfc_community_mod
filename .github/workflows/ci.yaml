@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, dev, release]
+    branches: [main, dev, release, ci-check-ship-swap]
   pull_request:
     branches: [main, dev]
 
