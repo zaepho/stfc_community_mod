@@ -216,6 +216,7 @@ public:
     bool dailyfactionbulkclaimhooks = true;
     bool doubleclickassignshiphooks = true;
     bool exocompsearchhooks         = true;
+    bool factionreputationhooks     = true;
     bool storesearchhooks           = true;
     bool streamermodehooks          = true;
     bool canbuildfilterhooks        = true;
@@ -278,7 +279,9 @@ public:
     // Milliseconds within which pressing a ship's number again flies the camera to it.
     int select_timer = 500;
     // The repair shortcut also takes a repair's free speedup and spends speedups down to the free time.
-    bool repair_speedups     = true;
+    bool repair_speedups = true;
+    // Needed by features that are not complete yet: graphics.disable_target_camera_lock and the occupied-node mining
+    // preview. Their own settings are read as usual and only take effect with this on.
     bool enable_experimental = false;
   } control;
 
@@ -423,6 +426,9 @@ public:
     bool format_cargo_values = true;
     // Lists the avatars, frames and player titles that show the game's "new" marker first on the selection screen.
     bool new_cosmetics_first = true;
+    // Lists the faction store's reputation popup by the Federation, Klingons and Romulans, then the incomplete
+    // factions in tab order, then the complete ones by name.
+    bool sort_faction_reputation = true;
     // Restores the Below Deck Ability officer sort option.
     bool officer_sort = true;
     // Adds reset buttons to Assign Officers: one under the info button clears the crew, one beside the name filter

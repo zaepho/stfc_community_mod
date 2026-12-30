@@ -148,6 +148,10 @@
         "label": "New cosmetics first",
         "help": "List new avatars, frames and player titles first on the avatar selection screen."
       },
+      "sort_faction_reputation": {
+        "label": "Sort faction reputation",
+        "help": "List Federation, Klingon and Romulan first in the faction store's reputation popup, then factions still in progress, then completed ones by name."
+      },
       "auto_confirm_instant_warp": {
         "label": "Instant warp auto-confirm",
         "help": "Answer the instant-warp prompt automatically with regular warp or instant jump."
@@ -1058,6 +1062,7 @@
   },
   "details": {
     "restart": "{{name}} (restart)",
+    "experimental": "This setting is experimental and has no effect yet. Set enable_experimental = true under [control] in the settings file to use it.",
     "default": "Default: {{value}}",
     "at_once": "Takes effect at once.",
     "when_reopened": "Takes effect when the screen it changes is next opened.",
