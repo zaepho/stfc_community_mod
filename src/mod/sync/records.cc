@@ -856,8 +856,8 @@ namespace
   }
 
   // The categories the store bundle stream carries, as the game names them.
-  constexpr std::array<std::string_view, 3> kBundleCategories{"refining_materials", "refining_ship_parts",
-                                                              "alliance_games"};
+  constexpr std::array<std::string_view, 4> kBundleCategories{"refining_materials", "refining_ship_parts",
+                                                              "alliance_games", "factions"};
 
   json BundleItems(const content::ContentItemList& list)
   {
