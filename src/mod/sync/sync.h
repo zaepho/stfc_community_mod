@@ -463,6 +463,8 @@ struct Input {
   // The local player's level, captured with user_id for the own profile, which reports it instead of the record's own
   // level field.
   int32_t level = 0;
+  // The faction store offers' names by bundle id, which only the game's texts have, captured for the store bundles.
+  std::map<int64_t, std::string> offer_names = {};
 };
 using Processor = void (*)(const Input&);
 
