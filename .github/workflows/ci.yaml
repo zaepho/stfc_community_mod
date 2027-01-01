@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, ci-check-store-names]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, ci-check-store-names]
 
 permissions:
   actions: read
