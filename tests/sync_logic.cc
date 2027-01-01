@@ -1417,6 +1417,7 @@ content::Bundles StoreResponse()
   requirement->set_id("3");
   AddItem(games->mutable_content()->mutable_static_(), "blueprint-1", "blueprint", 2);
   AddBundle(response, 9, "event_store");
+  AddBundle(response, 50, "refining_latinum");
   auto* faction = AddBundle(response, 40, "factions");
   AddItem(faction->mutable_content()->mutable_static_(), "500", "consumable", 1);
   faction->mutable_offerdetails()->set_validcount(2);
@@ -1437,14 +1438,14 @@ void StoreBundles()
   auto target   = Target();
   auto response = StoreResponse();
   Input named{.generation = store.Generation(), .bytes = response.SerializeAsString()};
-  named.offer_names = {{41, "Test Exchange"}};
+  named.offer_names = {{41, "Test Exchange"}, {50, "Test Refine"}};
   ProcessStoreBundles(named);
   ProcessStoreOffers({store.Generation(), response.SerializeAsString()});
   const auto uploads = Drain(target);
   Check(uploads.size() == 2 && uploads.contains("store_bundle") && uploads.contains("store_offer"),
         "store bundles and offers are separate events");
   const auto& events = uploads.at("store_bundle");
-  Check(events.size() == 4, "one event per listed category; others are ignored");
+  Check(events.size() == 5, "one event per listed category; others are ignored");
   json by_category;
   for (const auto& event : events)
     by_category[event.at("category").get<std::string>()] = event;
@@ -1476,6 +1477,9 @@ void StoreBundles()
         "the faction store keeps bundles without a consumable, and each price");
   Check(!factions[0].contains("name") && factions[1].at("name") == "Test Exchange",
         "an offer has the name the game gave, and none without one");
+  const auto& latinum = by_category.at("refining_latinum").at("bundles");
+  Check(latinum.size() == 1 && latinum[0].at("bid") == 50 && latinum[0].at("name") == "Test Refine",
+        "every section of the refinery is sent, with names");
   const auto& offers = uploads.at("store_offer");
   Check(offers.size() == 1
             && offers[0] == json::parse(R"({"type":"store_offer","category":"factions","offers":[{"bid":40,"cid":500,

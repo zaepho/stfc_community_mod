@@ -855,9 +855,11 @@ namespace
     return nullptr;
   }
 
-  // The categories the store bundle stream carries, as the game names them.
-  constexpr std::array<std::string_view, 4> kBundleCategories{"refining_materials", "refining_ship_parts",
-                                                              "alliance_games", "factions"};
+  // The categories the store bundle stream carries, as the game names them, along with every section of the refinery.
+  constexpr std::array<std::string_view, 2> kBundleCategories{"alliance_games", "factions"};
+
+  // The refinery sections whose purchases the store order stream carries.
+  constexpr std::array<std::string_view, 2> kOrderCategories{"refining_materials", "refining_ship_parts"};
 
   json BundleItems(const content::ContentItemList& list)
   {
@@ -1348,7 +1350,7 @@ void ProcessStoreOffers(const Input& input)
   Publish(Stream::kStoreOffers, std::move(records), input.generation);
 }
 
-// Store bundles: one record per category in kBundleCategories, the whole snapshot of its bundles in bundle id order.
+// Store bundles: one record per refinery section and category in kBundleCategories, the whole snapshot of its bundles in bundle id order.
 // A response without a category says nothing about it, so its last record stays.
 void ProcessStoreBundles(const Input& input)
 {
@@ -1358,7 +1360,8 @@ void ProcessStoreBundles(const Input& input)
 
   std::map<std::string_view, std::vector<const content::Bundle*>> found;
   for (const auto& bundle : parsed->bundles_())
-    if (std::ranges::find(kBundleCategories, bundle.category()) != kBundleCategories.end())
+    if (IsRefinery(bundle.category())
+        || std::ranges::find(kBundleCategories, bundle.category()) != kBundleCategories.end())
       found[bundle.category()].push_back(&bundle);
 
   RecordSet records;
@@ -1397,7 +1400,7 @@ void AddStoreOrder(const content::Order& order, uint64_t generation, RecordSet& 
 
   json        bundle;
   std::string category;
-  for (const auto name : kBundleCategories) {
+  for (const auto name : kOrderCategories) {
     const auto snapshot = LoadRecord(Stream::kStoreBundles, std::string(name), generation);
     if (!snapshot)
       continue;
@@ -1411,9 +1414,7 @@ void AddStoreOrder(const content::Order& order, uint64_t generation, RecordSet& 
     }
   }
   if (category.empty())
-    return skip("no store snapshot lists the bundle");
-  if (category != "refining_materials" && category != "refining_ship_parts")
-    return skip("the bundle is not in a refining category");
+    return skip("no snapshot of a refining category lists the bundle");
 
   const auto  count = static_cast<int64_t>(order.orderitems_size());
   const json* tier  = nullptr;

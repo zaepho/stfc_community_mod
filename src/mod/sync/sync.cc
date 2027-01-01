@@ -99,7 +99,7 @@ namespace
 
   // Runs on the game thread, the only one that may ask for a text. Names are kept, so only a store's first response
   // looks them all up. One the game cannot give is left out and asked for again with the next response.
-  std::map<int64_t, std::string> FactionOfferNames(const Input& input)
+  std::map<int64_t, std::string> OfferNames(const Input& input)
   {
     static std::unordered_map<int64_t, std::string> known;
     std::map<int64_t, std::string>                  names;
@@ -107,7 +107,7 @@ namespace
     if (!parsed)
       return names;
     for (const auto& bundle : parsed->bundles_()) {
-      if (bundle.category() != "factions")
+      if (bundle.category() != "factions" && !IsRefinery(bundle.category()))
         continue;
       const int64_t id    = bundle.bundleid();
       auto          found = known.find(id);
@@ -190,7 +190,7 @@ namespace
       if (options.store_bundles || options.store_orders) {
         Input input{.generation = SessionGeneration(), .bytes = {bytes.begin(), bytes.end()}};
         if (options.store_bundles)
-          input.offer_names = FactionOfferNames(input);
+          input.offer_names = OfferNames(input);
         pending_jobs.Push({ProcessStoreBundles, std::move(input)});
       }
     }
