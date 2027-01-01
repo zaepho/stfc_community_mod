@@ -1350,7 +1350,8 @@ void ProcessStoreOffers(const Input& input)
   Publish(Stream::kStoreOffers, std::move(records), input.generation);
 }
 
-// Store bundles: one record per refinery section and category in kBundleCategories, the whole snapshot of its bundles in bundle id order.
+// Store bundles: one record per refinery section and per category in kBundleCategories, the whole snapshot of its
+// bundles in bundle id order.
 // A response without a category says nothing about it, so its last record stays.
 void ProcessStoreBundles(const Input& input)
 {
