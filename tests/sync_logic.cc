@@ -268,6 +268,27 @@ void PeaceShield()
             == json::parse(R"([{"type":"peace_shield","expiry_time":null,"triggered_on":null,"resource_id":0}])"),
         "no shield is reported with null times");
 }
+void Station()
+{
+  auto options    = SyncTargetConfig{};
+  options.url     = "http://example.invalid";
+  options.station = true;
+  Delivery target;
+  target.Configure(options);
+  const auto station = [](const char* system) { ProcessStation({store.Generation(), system}); };
+  station("31");
+  Check(Send(target) == json::parse(R"([{"type":"station","system_id":31}])"), "station wire fixture");
+  station("31");
+  station("0");
+  station("not JSON");
+  Check(!target.Next(store, now), "an unchanged or unknown place is not uploaded");
+  station("32");
+  Check(Send(target) == json::parse(R"([{"type":"station","system_id":32}])"), "a moved station is uploaded");
+  Delivery other;
+  options.station = false;
+  other.Configure(options);
+  Check(!other.Next(store, now), "the station is opt-in");
+}
 void MissionStatus()
 {
   auto options           = SyncTargetConfig{};
@@ -3573,6 +3594,7 @@ int main()
   run("slot transports", SlotTransports);
   run("away and emerald", AwayAndEmerald);
   run("peace shield", PeaceShield);
+  run("station", Station);
   run("mission status", MissionStatus);
   run("chat", Chat);
   run("mission requirements", MissionRequirements);

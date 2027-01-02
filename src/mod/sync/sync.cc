@@ -14,6 +14,7 @@
 #include "game/chat.h"
 #include "game/inventory.h"
 #include "game/missions.h"
+#include "game/navigation.h"
 #include "game/server.h"
 #include "game/ui.h"
 
@@ -430,6 +431,32 @@ namespace
     sent            = std::move(ids);
   }
 
+  // --- Station ---
+
+  // No response says that the player moved the station, so the address the game's own home button goes to is read once
+  // a second. It is empty until the station has loaded.
+  void WatchStation()
+  {
+    static Clock::time_point next_read{};
+    static uint64_t          sent_generation = 0;
+    static int64_t           sent            = 0;
+    if (!Config::Sync::Get()->options.station)
+      return;
+    const auto now = Clock::now();
+    if (now < next_read)
+      return;
+    next_read             = now + std::chrono::seconds(1);
+    const auto generation = SessionGeneration();
+    auto*      starbase   = generation ? StarbaseManager::Instance() : nullptr;
+    auto*      address    = unity::Alive(starbase) ? starbase->GetStarbaseAddress() : nullptr;
+    const auto system     = address ? address->System() : 0;
+    if (system <= 0 || (generation == sent_generation && system == sent))
+      return;
+    pending_jobs.Push({ProcessStation, {.generation = generation, .bytes = std::to_string(system)}});
+    sent_generation = generation;
+    sent            = system;
+  }
+
   // Frame work: settings changes reach the targets, then fleet state is polled and collected chat is handed over.
   void SyncFrame()
   {
@@ -437,6 +464,7 @@ namespace
     UpdateFleetSync();
     LookUpEventTexts();
     WatchArchivedMissions();
+    WatchStation();
     HandOverChat();
   }
 

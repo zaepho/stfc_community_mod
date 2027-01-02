@@ -18,6 +18,7 @@ more. Everything in this table is **off** until you turn it on.
 | `profile`, `alliance` | Now also your name, and your alliance's id, name and tag |
 | `mission_status` | Which missions you archived, and how far you are in each open mission |
 | `peace_shield` | When your own station's Peace Shield ends |
+| `station` | Which system your own station is in |
 | `store_bundles` | Now also every offer in the faction stores and every section of the refinery, with names in the game's language |
 | `chat_public`, `chat_alliance`, `chat_private` | Chat messages, including what other players wrote, and the avatar, frame and title that alliance and public chat senders wear |
 | `alliance_members` | Player id, name and rank of everyone in your own alliance |
@@ -77,6 +78,7 @@ token = "your token"
 fleets = true
 away_assignments = true
 peace_shield = true
+station = true
 chat_alliance = true
 alliance_members = true
 ```

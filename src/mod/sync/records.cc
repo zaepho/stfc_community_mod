@@ -2278,6 +2278,18 @@ void ProcessArchivedMissions(const Input& input)
   Publish(Stream::kArchivedMissions, std::move(records), input.generation);
 }
 
+void ProcessStation(const Input& input)
+{
+  const auto system = json::parse(input.bytes, nullptr, false);
+  if (!system.is_number_integer() || system.get<int64_t>() <= 0) {
+    logging::Error("process", "station", "the system is not an id");
+    return;
+  }
+  RecordSet records;
+  records[nullptr] = {{"system_id", system}};
+  Publish(Stream::kStation, std::move(records), input.generation);
+}
+
 // The game goes through a message again whenever it loads a channel's history, so the record's key is the message.
 void ProcessChatMessages(const Input& input)
 {

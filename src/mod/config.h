@@ -57,6 +57,7 @@ struct SyncConfig {
   bool        resources            = false;
   bool        ships                = false;
   bool        slots                = false;
+  bool        station              = false;
   bool        store_bundles        = false;
   bool        store_offers         = false;
   bool        store_orders         = false;
@@ -95,6 +96,7 @@ constexpr auto SyncOptions = std::to_array<SyncConfig::Option>({
     {"resources", &SyncConfig::resources},
     {"ships", &SyncConfig::ships},
     {"slots", &SyncConfig::slots},
+    {"station", &SyncConfig::station},
     {"store_bundles", &SyncConfig::store_bundles},
     {"store_offers", &SyncConfig::store_offers},
     {"store_orders", &SyncConfig::store_orders},

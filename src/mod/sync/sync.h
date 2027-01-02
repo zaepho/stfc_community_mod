@@ -250,6 +250,8 @@ enum class Stream {
   kAllianceResources,
   kShips,
   kSlots,
+  // The system the player's own station is in, one record.
+  kStation,
   kStoreBundles,
   kStoreOffers,
   kStoreOrders,
@@ -548,6 +550,8 @@ constexpr int32_t TranslationKeyHash(std::string_view key)
 }
 // The player's archived missions as a JSON array of ids, read on the game thread.
 void ProcessArchivedMissions(const Input& input);
+// The id of the system the player's own station is in, read on the game thread.
+void ProcessStation(const Input& input);
 // Chat messages as a JSON array, collected on the thread that received them. Each names its `kind`.
 void ProcessChatMessages(const Input& input);
 // Which of a message's channel flags decides its kind, and whether a target wants that kind. Empty when none does, or
